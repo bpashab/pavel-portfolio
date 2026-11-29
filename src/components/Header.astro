@@ -16,7 +16,7 @@ const currentPath = Astro.url.pathname;
 ---
 
 <header class="site-header">
-  <a class="brand" href={`/${locale}/`} aria-label={copy.navigation.home}>
+  <a class="brand" href={`/${locale}/`} aria-label={`${profile.name} — ${copy.navigation.home}`}>
     <span>PB</span>
     <span class="brand__name">{profile.name}</span>
   </a>

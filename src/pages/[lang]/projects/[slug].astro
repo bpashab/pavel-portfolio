@@ -7,7 +7,8 @@ import SocialLinks from "../../../components/SocialLinks.astro";
 import { getProfile } from "../../../data/profile";
 import { projects, type Project } from "../../../data/projects";
 import { localizeProject } from "../../../data/projectTranslations";
-import { locales, type Locale } from "../../../i18n/config";
+import { buildProjectStructuredData } from "../../../data/seo";
+import { ensureTrailingSlash, locales, type Locale } from "../../../i18n/config";
 import { getUi } from "../../../i18n/copy";
 
 export const getStaticPaths = (() =>
@@ -29,13 +30,17 @@ const currentIndex = projects.findIndex((item) => item.slug === baseProject.slug
 const nextProject = localizeProject(projects[(currentIndex + 1) % projects.length], locale);
 const profile = getProfile(locale);
 const copy = getUi(locale);
+const pageTitle = `${project.title} — ${locale === "uk" ? "проєкт Павла Баші" : "a project by Pavel Basha"}`;
+const pageUrl = new URL(ensureTrailingSlash(Astro.url.pathname), Astro.site ?? "https://basha-pasha.com").toString();
+const structuredData = buildProjectStructuredData(locale, Astro.site, pageUrl, pageTitle, project);
 ---
 
 <BaseLayout
   locale={locale}
-  title={`${project.title} — ${locale === "uk" ? "проєкт Павла Баші" : "a project by Pavel Basha"}`}
+  title={pageTitle}
   description={project.shortDescription}
   image={project.image}
+  structuredData={structuredData}
 >
   <Header locale={locale} />
 

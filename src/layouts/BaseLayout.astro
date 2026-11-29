@@ -1,12 +1,14 @@
 ---
 import "../styles/global.css";
-import { localizePath, type Locale } from "../i18n/config";
+import { ensureTrailingSlash, localizePath, type Locale } from "../i18n/config";
 
 interface Props {
   locale: Locale;
   title?: string;
   description?: string;
   image?: string;
+  noindex?: boolean;
+  structuredData?: Record<string, unknown>;
 }
 
 const {
@@ -14,11 +16,15 @@ const {
   title = "Павло Баша — Mobile Developer & Digital Product Builder",
   description = "Портфоліо Павла Баші: мобільні продукти, вебсайти та цифрові рішення від ідеї до релізу.",
   image = "/images/projects/metalcash.png",
+  noindex = false,
+  structuredData,
 } = Astro.props;
 
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const ukUrl = Astro.site ? new URL(localizePath(Astro.url.pathname, "uk"), Astro.site) : undefined;
-const enUrl = Astro.site ? new URL(localizePath(Astro.url.pathname, "en"), Astro.site) : undefined;
+const normalizedPathname = ensureTrailingSlash(Astro.url.pathname);
+const canonical = !noindex && Astro.site ? new URL(normalizedPathname, Astro.site) : undefined;
+const ukUrl = !noindex && Astro.site ? new URL(localizePath(normalizedPathname, "uk"), Astro.site) : undefined;
+const enUrl = !noindex && Astro.site ? new URL(localizePath(normalizedPathname, "en"), Astro.site) : undefined;
+const imageUrl = Astro.site ? new URL(image, Astro.site).toString() : image;
 ---
 
 <!doctype html>
@@ -27,19 +33,31 @@ const enUrl = Astro.site ? new URL(localizePath(Astro.url.pathname, "en"), Astro
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#f7f7f5" />
     <meta name="color-scheme" content="only light" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={locale === "uk" ? "Павло Баша" : "Pavel Basha"} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={image} />
+    <meta property="og:image" content={imageUrl} />
+    {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={locale === "uk" ? "uk_UA" : "en_US"} />
+    <meta property="og:locale:alternate" content={locale === "uk" ? "en_US" : "uk_UA"} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
     {canonical && <link rel="canonical" href={canonical} />}
     {ukUrl && <link rel="alternate" hreflang="uk" href={ukUrl} />}
     {enUrl && <link rel="alternate" hreflang="en" href={enUrl} />}
     {enUrl && <link rel="alternate" hreflang="x-default" href={enUrl} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {
+      structuredData && (
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+      )
+    }
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>

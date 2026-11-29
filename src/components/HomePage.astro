@@ -6,7 +6,8 @@ import ProjectCard from "./ProjectCard.astro";
 import SocialLinks from "./SocialLinks.astro";
 import { getProfile } from "../data/profile";
 import { projects } from "../data/projects";
-import type { Locale } from "../i18n/config";
+import { buildHomeStructuredData } from "../data/seo";
+import { ensureTrailingSlash, type Locale } from "../i18n/config";
 import { getUi } from "../i18n/copy";
 
 interface Props {
@@ -16,9 +17,22 @@ interface Props {
 const { locale } = Astro.props;
 const profile = getProfile(locale);
 const copy = getUi(locale);
+const pageUrl = new URL(ensureTrailingSlash(Astro.url.pathname), Astro.site ?? "https://basha-pasha.com").toString();
+const structuredData = buildHomeStructuredData(
+  locale,
+  Astro.site,
+  pageUrl,
+  copy.meta.title,
+  copy.meta.description,
+);
 ---
 
-<BaseLayout locale={locale} title={copy.meta.title} description={copy.meta.description}>
+<BaseLayout
+  locale={locale}
+  title={copy.meta.title}
+  description={copy.meta.description}
+  structuredData={structuredData}
+>
   <Header locale={locale} home />
 
   <main>

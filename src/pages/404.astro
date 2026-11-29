@@ -1,0 +1,119 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<BaseLayout
+  locale="en"
+  title="404 — Page not found · Pavel Basha"
+  description="The requested page could not be found."
+  noindex
+>
+  <main class="not-found container">
+    <p class="eyebrow" data-404-eyebrow>Error 404</p>
+    <h1 data-404-title>Page not found.</h1>
+    <p class="not-found__description" data-404-description>
+      This address does not exist or may have been moved. Return to the main portfolio page.
+    </p>
+    <a class="not-found__cta" href="/en/" data-404-link>
+      <span data-404-cta>Back to home</span>
+      <Icon name="arrow" size={20} />
+    </a>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const pathLocale = window.location.pathname.startsWith("/uk")
+        ? "uk"
+        : window.location.pathname.startsWith("/en")
+          ? "en"
+          : undefined;
+      const savedLocale = document.cookie.match(/(?:^|;\s*)site_locale=(uk|en)(?:;|$)/)?.[1];
+      const browserLocale = navigator.language.toLowerCase().startsWith("uk") ? "uk" : "en";
+      const locale = pathLocale || savedLocale || browserLocale;
+
+      if (locale !== "uk") return;
+
+      document.documentElement.lang = "uk";
+      document.title = "404 — Сторінку не знайдено · Павло Баша";
+
+      const eyebrow = document.querySelector("[data-404-eyebrow]");
+      const title = document.querySelector("[data-404-title]");
+      const description = document.querySelector("[data-404-description]");
+      const cta = document.querySelector("[data-404-cta]");
+      const link = document.querySelector("[data-404-link]");
+
+      if (eyebrow) eyebrow.textContent = "Помилка 404";
+      if (title) title.textContent = "Сторінку не знайдено.";
+      if (description) {
+        description.textContent =
+          "Такої адреси не існує або її було змінено. Поверніться на головну сторінку портфоліо.";
+      }
+      if (cta) cta.textContent = "Повернутися на головну";
+      if (link) link.setAttribute("href", "/uk/");
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 100svh;
+    padding-block: 4rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 680;
+    letter-spacing: -0.055em;
+    line-height: 0.96;
+  }
+
+  .not-found__description {
+    max-width: 34rem;
+    margin: 1.25rem 0 2.2rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .not-found__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    color: var(--paper);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--ink);
+    border-radius: 999px;
+    transition:
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms ease;
+  }
+
+  .not-found__cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgb(23 27 34 / 0.18);
+  }
+
+  .not-found__cta:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+</style>
